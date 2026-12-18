@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelompok 15 — Multimedia Streaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy-900: #0b1a33; --navy-800: #102544; --navy-700: #17325a; --navy-600: #1e3f70;
+  --light-bg: #f1f5f9; --light-card: #ffffff; --light-border: #e2e8f0;
+  --light-text: #0f172a; --light-muted: #475569;
+  --primary: #2563eb; --primary-hover: #1d4ed8;
+  --accent: #0891b2; --success: #059669; --danger: #dc2626;
+  --radius: 14px; --shadow: 0 10px 30px -8px rgba(15,23,42,.15);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:var(--light-bg); color:var(--light-text); display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar { width:280px; background:linear-gradient(180deg,var(--navy-900) 0%,var(--navy-800) 100%); border-right:1px solid var(--navy-700); height:100vh; position:fixed; left:0; top:0; padding:24px 20px; display:flex; flex-direction:column; z-index:50; overflow-y:auto; color:#e2e8f0; }
+.sidebar::-webkit-scrollbar { width:6px; }
+.sidebar::-webkit-scrollbar-thumb { background:var(--navy-600); border-radius:3px; }
+.brand { display:flex; flex-direction:column; gap:4px; padding-bottom:20px; border-bottom:1px solid var(--navy-700); flex-shrink:0; }
+.brand h2 { margin:0; font-size:20px; font-weight:800; background:linear-gradient(135deg,#93c5fd,#67e8f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-.02em; }
+.brand small { color:#94a3b8; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
+.main-nav { display:flex; flex-direction:column; gap:6px; margin-top:20px; flex-shrink:0; }
+.nav-link { color:#cbd5e1; padding:10px 14px; border-radius:var(--radius); text-decoration:none; font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px; transition:all .2s ease; border:1px solid transparent; cursor:pointer; }
+.nav-link .nav-icon { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex-shrink:0; }
+.nav-link:hover { background:var(--navy-700); color:#fff; }
+.nav-link.active { background:linear-gradient(135deg,rgba(96,165,250,.25),rgba(56,189,248,.2)); color:#bfdbfe; border-color:rgba(96,165,250,.45); box-shadow:0 4px 14px rgba(37,99,235,.3); }
+
+/* AI SIDEBAR */
+.ai-assistant { margin-top:20px; padding-top:16px; border-top:1px solid var(--navy-700); flex-shrink:0; }
+.ai-assistant .section-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:#c4b5fd; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.ai-assistant .section-label::before { content:"✦"; color:#c4b5fd; }
+.ai-chat-window { background:rgba(4,12,28,.85); border:1px solid var(--navy-600); border-radius:10px; height:190px; overflow-y:auto; padding:10px; font-size:12px; line-height:1.55; display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+.ai-chat-window::-webkit-scrollbar { width:4px; }
+.ai-chat-window::-webkit-scrollbar-thumb { background:var(--navy-600); border-radius:2px; }
+.ai-msg { padding:8px 11px; border-radius:8px; max-width:94%; word-wrap:break-word; font-weight:700; font-size:12px; line-height:1.55; }
+.ai-msg.bot { background:#e0e7ff; border:1px solid #a5b4fc; color:#1e1b4b; align-self:flex-start; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.ai-msg.user { background:#dbeafe; border:1px solid #93c5fd; color:#1e3a8a; align-self:flex-end; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.ai-input-row { display:flex; gap:6px; }
+.ai-input-row input { flex:1; background:#0a1a33; border:1px solid var(--navy-600); border-radius:8px; padding:8px 10px; color:#f1f5f9; font-size:12px; font-family:inherit; outline:none; font-weight:600; transition:border-color .2s; }
+.ai-input-row input:focus { border-color:#a78bfa; }
+.ai-input-row input::placeholder { color:#94a3b8; }
+.ai-input-row button { background:linear-gradient(135deg,#8b5cf6,#a78bfa); border:none; color:#fff; border-radius:8px; padding:0 12px; cursor:pointer; font-weight:800; font-size:12px; transition:transform .15s; }
+.ai-input-row button:hover { transform:scale(1.05); }
+.suggestion-chips { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.chip { background:rgba(167,139,250,.18); border:1px solid rgba(167,139,250,.5); color:#ddd6fe; border-radius:14px; padding:4px 9px; font-size:10px; font-weight:700; cursor:pointer; transition:all .15s; user-select:none; }
+.chip:hover { background:rgba(167,139,250,.4); color:#fff; }
+.sidebar-footer { margin-top:auto; background:var(--navy-800); border:1px solid var(--navy-700); padding:14px; border-radius:var(--radius); text-align:center; }
+.sidebar-footer p { margin:0; font-size:12px; color:#94a3b8; }
+.sidebar-footer b { color:#34d399; }
+
+/* AREA KANAN */
+.right-shell { margin-left:280px; flex:1; display:flex; flex-direction:column; min-height:100vh; min-width:0; max-width:100%; background:var(--light-bg); }
+.topbar { height:70px; background:#fff; border-bottom:1px solid var(--light-border); display:flex; align-items:center; justify-content:space-between; padding:0 40px; font-size:13px; color:var(--light-muted); position:sticky; top:0; z-index:40; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+.topbar b { color:var(--primary); }
+.status-badge { background:rgba(5,150,105,.1); border:1px solid rgba(5,150,105,.25); color:var(--success); padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:8px; }
+.status-dot { width:8px; height:8px; background:var(--success); border-radius:50%; box-shadow:0 0 8px var(--success); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(.95);opacity:.8;} 50%{transform:scale(1.15);opacity:1;} }
+.main-content { padding:32px 40px 40px; max-width:1300px; width:100%; flex:1; }
+.tab-content[hidden] { display:none !important; }
+
+h1 { font-size:34px; font-weight:800; margin-top:0; letter-spacing:-.03em; line-height:1.2; color:var(--light-text); }
+h1 em { background:linear-gradient(135deg,var(--primary),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-style:normal; }
+h2 { font-size:24px; font-weight:700; margin-top:0; letter-spacing:-.02em; color:var(--light-text); }
+p { color:var(--light-muted); line-height:1.7; font-size:15px; }
+
+/* HERO */
+.hero { position:relative; overflow:hidden; background:linear-gradient(135deg,#1e3a8a 0%,#0e7490 100%); border-radius:20px; padding:40px 44px; color:#fff; box-shadow:0 20px 50px -12px rgba(30,58,138,.45); margin-bottom:28px; }
+.hero::before, .hero::after { content:""; position:absolute; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0)); pointer-events:none; }
+.hero::before { width:340px; height:340px; top:-120px; right:-80px; }
+.hero::after { width:220px; height:220px; bottom:-110px; left:30%; }
+.hero-content { position:relative; z-index:2; max-width:720px; }
+.hero .hero-tag { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); padding:6px 14px; border-radius:20px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:18px; backdrop-filter:blur(4px); }
+.hero h1 { color:#fff; font-size:38px; margin-bottom:14px; }
+.hero h1 em { background:linear-gradient(135deg,#93c5fd,#67e8f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero p { color:#e0e7ff; font-size:15px; line-height:1.7; margin-bottom:26px; font-weight:500; }
+.hero-buttons { display:flex; flex-wrap:wrap; gap:12px; }
+.hero-btn { padding:12px 22px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; border:none; transition:all .2s ease; font-family:inherit; display:inline-flex; align-items:center; gap:8px; }
+.hero-btn.primary { background:#fff; color:#1e3a8a; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+.hero-btn.primary:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,0,0,.28); }
+.hero-btn.ghost { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.4); }
+.hero-btn.ghost:hover { background:rgba(255,255,255,.22); }
+
+.hero-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-top:30px; position:relative; z-index:2; }
+.hero-stat { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); border-radius:12px; padding:14px 16px; backdrop-filter:blur(4px); }
+.hero-stat strong { display:block; font-size:26px; font-weight:800; font-family:'JetBrains Mono',monospace; color:#fff; line-height:1.1; }
+.hero-stat span { display:block; font-size:11px; color:#c7d2fe; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-top:4px; }
+
+/* FEATURE */
+.feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:26px; }
+.feature-card { background:#fff; border:1px solid var(--light-border); border-radius:16px; padding:24px 22px; box-shadow:0 6px 20px -8px rgba(15,23,42,.12); transition:transform .2s,box-shadow .2s,border-color .2s; cursor:pointer; position:relative; overflow:hidden; }
+.feature-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px -14px rgba(30,58,138,.35); border-color:#bfdbfe; }
+.feature-card .fc-icon { width:46px; height:46px; display:flex; align-items:center; justify-content:center; font-size:22px; border-radius:12px; margin-bottom:14px; }
+.feature-card h3 { margin:0 0 8px; font-size:16px; color:var(--light-text); font-weight:800; }
+.feature-card p { margin:0; font-size:13px; line-height:1.6; color:var(--light-muted); font-weight:500; }
+.feature-card .fc-arrow { display:inline-block; margin-top:12px; font-size:12px; font-weight:800; color:var(--primary); }
+.fc-blue { background:#dbeafe; color:#1d4ed8; }
+.fc-cyan { background:#cffafe; color:#0e7490; }
+.fc-purple { background:#ede9fe; color:#6d28d9; }
+.fc-amber { background:#fef3c7; color:#b45309; }
+.fc-green { background:#d1fae5; color:#047857; }
+.fc-rose { background:#ffe4e6; color:#be123c; }
+
+/* STEPS */
+.steps { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
+.step { display:flex; gap:16px; align-items:flex-start; background:#f8fafc; border:1px solid var(--light-border); border-radius:12px; padding:16px 18px; }
+.step-num { flex-shrink:0; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; box-shadow:0 4px 12px rgba(37,99,235,.3); }
+.step-body strong { display:block; font-size:14px; color:var(--light-text); margin-bottom:3px; font-weight:800; }
+.step-body span { font-size:13px; color:var(--light-muted); line-height:1.55; font-weight:500; }
+
+/* CARD */
+.card { background:var(--light-card); border:1px solid var(--light-border); padding:28px; border-radius:var(--radius); margin-top:24px; box-shadow:var(--shadow); }
+.card h3 { margin-top:0; color:var(--light-text); font-size:18px; }
+.card ul { margin:12px 0 0 20px; color:var(--light-muted); padding:0; }
+.card li { margin-bottom:8px; line-height:1.6; }
+.card b { color:var(--light-text); }
+
+/* VIDEO */
+.big-video-container { background:#000; border-radius:var(--radius); overflow:hidden; margin-top:24px; box-shadow:0 20px 40px -12px rgba(15,23,42,.4); border:1px solid var(--light-border); width:100%; max-width:100%; }
+.big-video-container video { width:100%; height:auto; display:block; max-height:520px; object-fit:contain; background:#000; }
+.video-error { display:none; margin:0; padding:14px 16px; background:#fff1f2; color:#9f1239; border-top:1px solid #fecdd3; font-size:13px; line-height:1.5; }
+.video-meta { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#f8fafc; font-size:12px; color:var(--light-muted); gap:12px; border-top:1px solid var(--light-border); }
+.video-meta .progress-mini { flex:1; height:6px; background:var(--light-border); border-radius:3px; overflow:hidden; }
+.video-meta .progress-mini span { display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--primary),var(--accent)); transition:width .3s; }
+.play-status { display:inline-block; padding:4px 10px; border-radius:6px; font-weight:800; font-size:11px; background:rgba(5,150,105,.12); color:var(--success); white-space:nowrap; }
+.play-status.paused { background:rgba(220,38,38,.12); color:var(--danger); }
+
+.control-panel { margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.btn { background:var(--primary); color:#fff; border:none; padding:12px 22px; border-radius:10px; cursor:pointer; font-weight:800; font-size:13px; transition:all .2s ease; box-shadow:0 4px 14px rgba(37,99,235,.25); font-family:inherit; display:inline-flex; align-items:center; gap:6px; }
+.btn:hover { background:var(--primary-hover); transform:translateY(-2px); box-shadow:0 6px 20px rgba(37,99,235,.35); }
+.btn:active { transform:translateY(0); }
+.btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+.btn-ghost { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+.btn-ghost:hover { background:#eff6ff; }
+.btn-danger { background:var(--danger); }
+.btn-danger:hover { background:#b91c1c; }
+.btn-success { background:var(--success); }
+.btn-success:hover { background:#047857; }
+
+.grid-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:24px; }
+.stat-card { background:var(--light-card); border:1px solid var(--light-border); padding:22px; border-radius:var(--radius); text-align:center; box-shadow:var(--shadow); transition:transform .2s; }
+.stat-card:hover { transform:translateY(-3px); }
+.stat-card strong { display:block; font-size:12px; color:var(--light-muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
+.stat-card span { font-size:22px; font-weight:800; color:var(--primary); font-family:'JetBrains Mono',monospace; }
+
+code { background:#eef2ff; padding:4px 8px; border-radius:6px; color:var(--accent); font-family:'JetBrains Mono',monospace; font-size:13px; border:1px solid #e0e7ff; }
+
+/* DASHBOARD */
+.dashboard-section { margin:30px 0 34px; }
+.dashboard-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:18px; }
+.dashboard-heading h2 { margin:0 0 5px; }
+.dashboard-heading p { margin:0; font-size:13px; }
+.dashboard-update { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--light-border); border-radius:10px; padding:9px 12px; background:#fff; color:var(--light-muted); font:700 11px 'Plus Jakarta Sans',sans-serif; white-space:nowrap; }
+.dashboard-update button { border:0; border-radius:7px; padding:8px 11px; background:var(--primary); color:#fff; font:800 11px 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+.dashboard-update button:hover { background:var(--primary-hover); }
+.dashboard-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.dashboard-kpi, .dashboard-panel { background:#fff; border:1px solid var(--light-border); border-radius:14px; box-shadow:0 6px 20px -10px rgba(15,23,42,.18); }
+.dashboard-kpi { padding:18px; }
+.dashboard-kpi-label { display:flex; justify-content:space-between; align-items:center; color:var(--light-muted); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+.dashboard-kpi-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:9px; background:#eff6ff; font-size:16px; }
+.dashboard-kpi strong { display:block; margin-top:12px; color:var(--light-text); font:800 25px 'JetBrains Mono',monospace; }
+.dashboard-kpi small { display:block; margin-top:6px; color:var(--success); font-size:11px; font-weight:700; }
+.dashboard-row { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:14px; margin-top:14px; }
+.dashboard-panel { padding:20px; min-width:0; }
+.dashboard-panel h3 { margin:0; color:var(--light-text); font-size:15px; }
+.dashboard-panel-subtitle { margin:5px 0 16px; color:var(--light-muted); font-size:11px; }
+.traffic-chart { width:100%; height:auto; display:block; }
+.chart-legend { display:flex; gap:16px; margin-top:12px; color:var(--light-muted); font-size:11px; font-weight:700; }
+.chart-legend span { display:inline-flex; align-items:center; gap:6px; }
+.legend-dot { width:8px; height:8px; border-radius:50%; background:#2563eb; }
+.legend-dot.cyan { background:#0891b2; }
+.service-list { display:flex; flex-direction:column; gap:13px; }
+.service-item { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #f1f5f9; padding-bottom:12px; }
+.service-item:last-child { border-bottom:0; padding-bottom:0; }
+.service-name { color:var(--light-text); font-size:12px; font-weight:800; }
+.service-detail { display:block; margin-top:3px; color:var(--light-muted); font-size:10px; }
+.service-state { border-radius:20px; padding:5px 9px; background:#ecfdf5; color:#047857; font-size:10px; font-weight:800; white-space:nowrap; }
+.service-state.live { background:#fff1f2; color:#be123c; }
+.dashboard-table-wrap { overflow-x:auto; }
+.dashboard-table { width:100%; margin-top:14px; border-collapse:collapse; text-align:left; white-space:nowrap; }
+.dashboard-table th { padding:10px 12px; color:var(--light-muted); background:#f8fafc; font-size:10px; text-transform:uppercase; letter-spacing:.05em; }
+.dashboard-table td { padding:12px; border-bottom:1px solid #f1f5f9; color:var(--light-text); font-size:11px; font-weight:600; }
+.dashboard-table tr:last-child td { border-bottom:0; }
+.dashboard-note { margin:14px 0 0; font-size:10px; color:var(--light-muted); }
+
+/* QUIZ */
+.quiz-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:200; padding:20px; animation:fadeIn .3s ease; }
+.quiz-overlay[hidden] { display:none !important; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+.quiz-box { background:#fff; border:1px solid var(--light-border); border-radius:var(--radius); padding:28px; max-width:440px; width:100%; box-shadow:0 30px 60px rgba(15,23,42,.3); animation:slideUp .35s ease; }
+@keyframes slideUp { from{transform:translateY(30px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+.quiz-box h4 { margin:0 0 6px; font-size:18px; color:var(--light-text); }
+.quiz-box .quiz-sub { font-size:11px; color:var(--accent); font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px; }
+.quiz-box p.quiz-question { font-size:14px; line-height:1.6; color:var(--light-text); margin-bottom:16px; font-weight:600; }
+.quiz-option { display:block; width:100%; text-align:left; background:#f8fafc; border:1px solid var(--light-border); color:var(--light-text); padding:12px 14px; border-radius:10px; margin-bottom:8px; cursor:pointer; font-size:13px; font-weight:700; transition:all .15s; font-family:inherit; }
+.quiz-option:hover { border-color:var(--primary); background:#eff6ff; }
+.quiz-option.correct { border-color:var(--success); background:#ecfdf5; color:var(--success); }
+.quiz-option.wrong { border-color:var(--danger); background:#fef2f2; color:var(--danger); }
+.quiz-option:disabled { cursor:not-allowed; opacity:.85; }
+.quiz-feedback { font-size:12px; margin-top:10px; font-weight:800; min-height:18px; }
+.quiz-feedback.ok { color:var(--success); }
+.quiz-feedback.err { color:var(--danger); }
+
+/* AI MIRROR */
+.ai-chat-window.mirror { height:300px; font-size:14px; background:#f8fafc; border:2px solid #cbd5e1; padding:14px; gap:10px; }
+.ai-chat-window.mirror .ai-msg { font-size:14px; font-weight:700; padding:11px 14px; border-radius:12px; line-height:1.6; }
+.ai-chat-window.mirror .ai-msg.bot { background:#e0e7ff; border:1.5px solid #a5b4fc; color:#1e1b4b; }
+.ai-chat-window.mirror .ai-msg.user { background:#dbeafe; border:1.5px solid #93c5fd; color:#1e3a8a; }
+
+/* VIRTUAL LAB */
+.lab-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:16px 0; }
+.lab-field label { display:block; font-size:11px; font-weight:800; color:var(--light-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+.lab-field input, .lab-field select { width:100%; padding:11px 12px; border:1px solid var(--light-border); border-radius:10px; font-family:inherit; font-size:13px; font-weight:600; color:var(--light-text); background:#fff; outline:none; }
+.lab-field input:focus, .lab-field select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.lab-log { font-family:'JetBrains Mono',monospace; font-size:12px; background:#0b1a33; color:#e2e8f0; padding:14px; border-radius:10px; height:220px; overflow-y:auto; line-height:1.7; }
+.lab-log .lg-ok { color:#34d399; }
+.lab-log .lg-warn { color:#fbbf24; }
+.lab-log .lg-err { color:#f87171; }
+.lab-log .lg-info { color:#93c5fd; }
+.lab-status { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; font-weight:800; font-size:12px; background:#ecfdf5; color:var(--success); }
+.lab-status.warn { background:#fef3c7; color:#b45309; }
+.lab-status.err { background:#fef2f2; color:var(--danger); }
+.lab-status.idle { background:#f1f5f9; color:var(--light-muted); }
+.lab-status::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+
+/* VIDEO MATERI TEKS */
+.materi-reader { background:#f8fafc; border:1px solid var(--light-border); border-radius:12px; padding:24px; line-height:1.8; font-size:14px; color:var(--light-text); max-height:440px; overflow-y:auto; white-space:pre-wrap; }
+.materi-reader h3 { margin-top:0; color:var(--primary); font-size:17px; }
+.materi-reader p { margin:0 0 12px; color:var(--light-text); font-size:14px; }
+.materi-reader ul { margin:8px 0 12px 20px; }
+.materi-reader li { margin-bottom:6px; font-size:13.5px; }
+.materi-reader .highlight { background:#fef3c7; padding:2px 6px; border-radius:4px; font-weight:700; }
+.rec-indicator { display:none; align-items:center; gap:8px; padding:8px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:20px; font-size:12px; font-weight:800; color:var(--danger); }
+.rec-indicator.active { display:inline-flex; }
+.rec-dot { width:10px; height:10px; border-radius:50%; background:var(--danger); animation:pulse 1s infinite; }
+.rec-timer { font-family:'JetBrains Mono',monospace; }
+
+/* LAPORAN */
+.report-preview { background:#fff; border:1px dashed var(--light-border); border-radius:12px; padding:22px; min-height:200px; white-space:pre-wrap; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.75; color:var(--light-text); overflow-x:auto; }
+.report-preview:empty::before { content:'Laporan belum dibuat. Isi form di atas lalu klik "Buat Laporan".'; color:#94a3b8; font-style:italic; font-family:'Plus Jakarta Sans',sans-serif; }
+.pdf-viewer { width:100%; height:520px; border:1px solid var(--light-border); border-radius:12px; margin-top:14px; background:#f8fafc; }
+.crunch-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:14px; }
+.crunch-card { background:#f8fafc; border:1px solid var(--light-border); border-radius:10px; padding:14px; text-align:center; }
+.crunch-card strong { display:block; font-size:10px; color:var(--light-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; font-weight:800; }
+.crunch-card span { font-size:20px; font-weight:800; color:var(--primary); font-family:'JetBrains Mono',monospace; }
+
+/* NOTIFICATION TOAST */
+.toast { position:fixed; bottom:24px; right:24px; background:var(--navy-900); color:#fff; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:700; box-shadow:0 12px 28px rgba(15,23,42,.35); z-index:300; opacity:0; transform:translateY(12px); pointer-events:none; transition:all .25s ease; }
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+  body { display:block; }
+  .sidebar { width:100%; height:auto; position:relative; }
+  .right-shell { margin-left:0; width:100%; max-width:100%; }
+  .main-content, .topbar { padding-left:20px; padding-right:20px; }
+  .hero { padding:28px 22px; }
+  .hero h1 { font-size:26px; }
+  .dashboard-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dashboard-row { grid-template-columns:1fr; }
+  .big-video-container video { max-height:none; }
+  .control-panel .btn { flex:1 1 140px; }
+}
+@media(max-width:560px) {
+  html, body { max-width:100%; overflow-x:hidden; }
+  .topbar { height:auto; min-height:58px; font-size:12px; }
+  .main-content { padding:20px 12px 32px; }
+  .dashboard-heading { flex-direction:column; }
+  .dashboard-update { width:100%; justify-content:space-between; }
+  .dashboard-kpis { gap:9px; }
+  .dashboard-kpi { padding:14px; }
+  .dashboard-kpi strong { font-size:20px; }
+  .dashboard-panel { padding:16px; }
+  .big-video-container { margin-top:16px; border-radius:10px; }
+  .control-panel { gap:8px; }
+  .control-panel .btn { width:100%; flex-basis:100%; }
+  .quiz-box { margin:16px; padding:20px; max-height:calc(100vh - 32px); overflow-y:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar">
+    <div class="brand">
+        <h2>MULTIMEDIA</h2>
+        <small>Streaming & Protokol Konten</small>
+    </div>
+    <nav class="main-nav">
+        <a href="#beranda" class="nav-link active" onclick="switchTab('beranda', event)"><span class="nav-icon">🏠</span> Beranda Sistem</a>
+        <a href="#streaming" class="nav-link" onclick="switchTab('streaming', event)"><span class="nav-icon">▶️</span> Pemutar Streaming</a>
+        <a href="#protokol" class="nav-link" onclick="switchTab('protokol', event)"><span class="nav-icon">⚡</span> Protokol & Analitik</a>
+        <a href="#arsitektur" class="nav-link" onclick="switchTab('arsitektur', event)"><span class="nav-icon">🗂️</span> Arsitektur Jaringan</a>
+        <a href="#video-interaktif" class="nav-link" onclick="switchTab('video-interaktif', event)"><span class="nav-icon">🎬</span> Video Interaktif</a>
+        <a href="#video-materi" class="nav-link" onclick="switchTab('video-materi', event)"><span class="nav-icon">📄</span> Video Laporan Teks</a>
+        <a href="#virtual-lab" class="nav-link" onclick="switchTab('virtual-lab', event)"><span class="nav-icon">🧪</span> Virtual Lab</a>
+        <a href="#laporan-kelompok" class="nav-link" onclick="switchTab('laporan-kelompok', event)"><span class="nav-icon">📑</span> Laporan Kelompok</a>
+        <a href="#laporan" class="nav-link" onclick="switchTab('laporan', event)"><span class="nav-icon">📊</span> Laporan AI</a>
+        <a href="#ai-asisten" class="nav-link" onclick="switchTab('ai-asisten', event)"><span class="nav-icon">🤖</span> Asisten AI</a>
+    </nav>
+
+    <div class="ai-assistant">
+        <div class="section-label">AI Asisten</div>
+        <div class="ai-chat-window" id="aiChatWindow">
+            <div class="ai-msg bot">Halo! Saya asisten virtual Kelompok 15. Tanyakan apa saja tentang live streaming, protokol konten, atau HLS. 📡</div>
+        </div>
+        <div class="suggestion-chips" id="chipsSidebar">
+            <span class="chip" onclick="quickAsk('Apa itu HLS?')">Apa itu HLS?</span>
+            <span class="chip" onclick="quickAsk('Jelaskan ABR')">Jelaskan ABR</span>
+            <span class="chip" onclick="quickAsk('Apa itu CDN?')">Apa itu CDN?</span>
+        </div>
+        <div class="ai-input-row">
+            <input type="text" id="aiInput" placeholder="Tanya AI..." onkeydown="if(event.key==='Enter') sendAiMessage()">
+            <button onclick="sendAiMessage()">➤</button>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <p>Status: <b>Online (Luring)</b></p>
+    </div>
+</aside>
+
+<!-- ================= AREA KANAN ================= -->
+<div class="right-shell">
+    <header class="topbar">
+        <span>Multimedia Berbasis Web <b>/</b> Pengiriman Konten & Streaming</span>
+        <div class="status-badge"><div class="status-dot"></div><span>Server Aktif</span></div>
+    </header>
+
+    <main class="main-content">
+
+        <!-- ================= TAB 1: BERANDA ================= -->
+        <section id="beranda" class="tab-content">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-tag">✦ Kelompok 15 · Multimedia Web</div>
+                    <h1>Sistem Pengiriman Konten & <em>Streaming Multimedia</em></h1>
+                    <p>Platform demonstrasi interaktif untuk mempelajari arsitektur web streaming, protokol transmisi data, dan manajemen kualitas video adaptif — lengkap dengan video interaktif, video laporan teks, virtual lab, laporan kelompok, laporan AI, dan asisten AI.</p>
+                    <div class="hero-buttons">
+                        <button class="hero-btn primary" onclick="switchTab('video-interaktif')">🎬 Buka Video Interaktif</button>
+                        <button class="hero-btn ghost" onclick="switchTab('laporan-kelompok')">📑 Buka Laporan Kelompok</button>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat"><strong>50s</strong><span>Titik Kuis Video</span></div>
+                    <div class="hero-stat"><strong>4</strong><span>Protokol Lab</span></div>
+                    <div class="hero-stat"><strong>12+</strong><span>Topik AI</span></div>
+                    <div class="hero-stat"><strong>100%</strong><span>HTML5 Native</span></div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD -->
+            <section class="dashboard-section" aria-labelledby="dashboardTitle">
+                <div class="dashboard-heading">
+                    <div>
+                        <h2 id="dashboardTitle">Dashboard Operasional</h2>
+                        <p>Ringkasan distribusi konten, performa CDN, dan status siaran langsung.</p>
+                    </div>
+                    <div class="dashboard-update">
+                        <span id="dashboardUpdatedAt">Data simulasi</span>
+                        <button type="button" onclick="refreshDashboard()">↻ Perbarui simulasi</button>
+                    </div>
+                </div>
+                <div class="dashboard-kpis">
+                    <article class="dashboard-kpi"><div class="dashboard-kpi-label"><span>Siaran aktif</span><span class="dashboard-kpi-icon">🔴</span></div><strong id="dashActiveStreams">3</strong><small>2 live · 1 persiapan</small></article>
+                    <article class="dashboard-kpi"><div class="dashboard-kpi-label"><span>Penonton live</span><span class="dashboard-kpi-icon">👥</span></div><strong id="dashViewers">12.480</strong><small>+8,4% dari sesi sebelumnya</small></article>
+                    <article class="dashboard-kpi"><div class="dashboard-kpi-label"><span>Bandwidth keluar</span><span class="dashboard-kpi-icon">📡</span></div><strong id="dashBandwidth">2,4 Gbps</strong><small>Distribusi HLS / DASH</small></article>
+                    <article class="dashboard-kpi"><div class="dashboard-kpi-label"><span>Cache hit CDN</span><span class="dashboard-kpi-icon">⚡</span></div><strong id="dashCacheHit">96,8%</strong><small>Target layanan ≥ 95%</small></article>
+                </div>
+                <div class="dashboard-row">
+                    <article class="dashboard-panel">
+                        <h3>Lalu Lintas Pengiriman Konten</h3>
+                        <p class="dashboard-panel-subtitle">Throughput simulasi 24 jam terakhir · Gbps</p>
+                        <svg class="traffic-chart" viewBox="0 0 680 210">
+                            <defs><linearGradient id="trafficFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".2"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+                            <g stroke="#e2e8f0" stroke-width="1"><line x1="48" y1="25" x2="660" y2="25"/><line x1="48" y1="65" x2="660" y2="65"/><line x1="48" y1="105" x2="660" y2="105"/><line x1="48" y1="145" x2="660" y2="145"/><line x1="48" y1="185" x2="660" y2="185"/></g>
+                            <g fill="#64748b" font-size="10" font-family="Plus Jakarta Sans, sans-serif"><text x="12" y="29">4.0</text><text x="12" y="69">3.0</text><text x="12" y="109">2.0</text><text x="12" y="149">1.0</text><text x="48" y="204">00:00</text><text x="195" y="204">06:00</text><text x="350" y="204">12:00</text><text x="505" y="204">18:00</text><text x="630" y="204">24:00</text></g>
+                            <path d="M48 143 L99 137 L150 148 L201 125 L252 132 L303 108 L354 118 L405 91 L456 101 L507 73 L558 88 L609 54 L660 66 L660 185 L48 185 Z" fill="url(#trafficFill)"/>
+                            <polyline points="48,143 99,137 150,148 201,125 252,132 303,108 354,118 405,91 456,101 507,73 558,88 609,54 660,66" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="48,166 99,159 150,163 201,151 252,156 303,139 354,147 405,127 456,134 507,119 558,123 609,105 660,112" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="chart-legend"><span><i class="legend-dot"></i>Traffic CDN</span><span><i class="legend-dot cyan"></i>Traffic origin</span></div>
+                    </article>
+                    <article class="dashboard-panel">
+                        <h3>Status Layanan</h3>
+                        <p class="dashboard-panel-subtitle">Komponen utama jalur distribusi media</p>
+                        <div class="service-list">
+                            <div class="service-item"><div><span class="service-name">Ingest RTMP</span><span class="service-detail">Penerimaan feed encoder</span></div><span class="service-state live">LIVE</span></div>
+                            <div class="service-item"><div><span class="service-name">Transcoding ABR</span><span class="service-detail">360p · 720p · 1080p</span></div><span class="service-state">Normal</span></div>
+                            <div class="service-item"><div><span class="service-name">CDN Edge</span><span class="service-detail">12 titik distribusi</span></div><span class="service-state">Normal</span></div>
+                            <div class="service-item"><div><span class="service-name">Origin Storage</span><span class="service-detail">HLS / MPEG-DASH</span></div><span class="service-state">Normal</span></div>
+                        </div>
+                    </article>
+                </div>
+                <article class="dashboard-panel" style="margin-top:14px;">
+                    <h3>Siaran Berlangsung</h3>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead><tr><th>Konten</th><th>Protokol</th><th>Kualitas</th><th>Penonton</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>Seminar Teknologi 2026</td><td>HLS</td><td>1080p adaptif</td><td>8.240</td><td><span class="service-state live">LIVE</span></td></tr>
+                                <tr><td>Studio Multimedia</td><td>MPEG-DASH</td><td>720p adaptif</td><td>4.240</td><td><span class="service-state live">LIVE</span></td></tr>
+                                <tr><td>Peluncuran Konten</td><td>RTMP → HLS</td><td>Menyiapkan</td><td>—</td><td><span class="service-state">Persiapan</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="dashboard-note">Dashboard ini menggunakan data simulasi untuk demonstrasi.</p>
+                </article>
+            </section>
+
+            <!-- FEATURE CARDS -->
+            <h2>Jelajahi Modul Proyek</h2>
+            <div class="feature-grid">
+                <div class="feature-card" onclick="switchTab('streaming')"><div class="fc-icon fc-blue">▶️</div><h3>Pemutar Streaming</h3><p>Uji pemutaran video HTML5 dan simulasi perpindahan rendisi 360p / 720p / 1080p.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('protokol')"><div class="fc-icon fc-cyan">⚡</div><h3>Protokol & Analitik</h3><p>Lihat protokol sumber video, buffer pemutaran, dan throughput jaringan.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('arsitektur')"><div class="fc-icon fc-amber">🗂️</div><h3>Arsitektur Jaringan</h3><p>Alur transmisi multimedia dari sumber hingga klien browser.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('video-interaktif')"><div class="fc-icon fc-rose">🎬</div><h3>Video Interaktif</h3><p>Putar video pembelajaran dengan kuis interaktif otomatis di detik ke-50.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('video-materi')"><div class="fc-icon fc-purple">📄</div><h3>Video Laporan Teks</h3><p>Baca materi laporan teks, dengarkan dengan suara (TTS), dan rekam audio.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('virtual-lab')"><div class="fc-icon fc-green">🧪</div><h3>Virtual Lab</h3><p>Simulasi sistem penerimaan streaming dengan protokol, bitrate, latensi, packet loss.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('laporan-kelompok')"><div class="fc-icon fc-cyan">📑</div><h3>Laporan Kelompok</h3><p>Baca dan unduh dokumen laporan proyek Kelompok 15 dalam format PDF.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('laporan')"><div class="fc-icon fc-blue">📊</div><h3>Laporan AI</h3><p>Buat laporan otomatis, unduh .txt/.md, dan analisis "crunch" statistik.</p><span class="fc-arrow">Buka modul →</span></div>
+                <div class="feature-card" onclick="switchTab('ai-asisten')"><div class="fc-icon fc-green">🤖</div><h3>Asisten AI</h3><p>Tanya jawab seputar HLS, ABR, CDN, codec, FFmpeg, dan protokol streaming.</p><span class="fc-arrow">Buka modul →</span></div>
+            </div>
+
+            <!-- CARA KERJA -->
+            <div class="card">
+                <h3>🚀 Cara Kerja Sistem</h3>
+                <div class="steps">
+                    <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Media Sumber</strong><span>File video (.mp4/.mov) disiapkan sebagai konten asli yang akan dikirim.</span></div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Segmentasi & Transcoding</strong><span>FFmpeg memecah video menjadi segmen kecil dan membuat beberapa rendisi kualitas.</span></div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Distribusi CDN</strong><span>Web server & CDN edge menyimpan segmen agar bisa diakses cepat dari lokasi terdekat.</span></div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Pemutaran Klien</strong><span>Browser membaca manifest .m3u8 dan memutar segmen dengan ABR sesuai bandwidth.</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: PEMUTAR STREAMING ================= -->
+        <section id="streaming" class="tab-content" hidden>
+            <h2>Pemutar Streaming</h2>
+            <p>Modul ini menampilkan video streaming dan simulasi perpindahan kualitas rendisi secara dinamis.</p>
+
+
+
+            <div class="card" style="margin-top:24px;">
+                <h3>Video Streaming Pos Kupang Online</h3>
+                <p>Video ditampilkan langsung di dalam halaman Pemutar Streaming.</p>
+                <div style="position:relative;width:100%;max-width:760px;margin:16px auto 0;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;">
+                    <iframe
+                        src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fposkupang.online%2Fvideos%2F1051180161326465%2F&show_text=0&width=760"
+                        title="Video Pos Kupang Online"
+                        style="position:absolute;inset:0;width:100%;height:100%;border:0;"
+                        scrolling="no"
+                        frameborder="0"
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowfullscreen="true">
+                    </iframe>
+                </div>
+                <p style="font-size:12px;margin-top:12px;">Catatan: pemutaran tetap berada di website. Jika video tidak tampil, kemungkinan pengaturan privasi atau izin sematan dari Facebook membatasi pemutaran.</p>
+            </div>
+
+            <div class="control-panel">
+                <button class="btn" onclick="changeQuality('360p (SD)')">Rendisi 360p</button>
+                <button class="btn" onclick="changeQuality('720p (HD)')">Rendisi 720p</button>
+                <button class="btn" onclick="changeQuality('1080p (FHD)')">Rendisi 1080p (Full HD)</button>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: PROTOKOL & ANALITIK ================= -->
+        <section id="protokol" class="tab-content" hidden>
+            <h2>Protokol Pengiriman Konten & Analitik</h2>
+            <p>Analitik membaca sumber video dan buffer dari pemutar streaming. Putar video di tab Pemutar Streaming agar data buffer tersedia.</p>
+            <div class="grid-stats">
+                <div class="stat-card"><strong>Protokol Aktif</strong><span id="protocol-val" style="font-size:16px; margin-top:6px;">Mendeteksi sumber...</span></div>
+                <div class="stat-card"><strong>Throughput</strong><span id="throughput-val">Menunggu data...</span></div>
+                <div class="stat-card"><strong>Buffer Health</strong><span id="buffer-val">Putar video untuk melihat buffer</span></div>
+            </div>
+            <button class="btn" style="margin-top:24px;" onclick="updateProtocolAnalytics()">Perbarui Analitik</button>
+            <p style="font-size:13px; color:var(--light-muted);">Throughput memakai data transfer video atau estimasi jaringan dari browser.</p>
+        </section>
+
+        <!-- ================= TAB 4: ARSITEKTUR ================= -->
+        <section id="arsitektur" class="tab-content" hidden>
+            <h2>Arsitektur & Topologi Pengiriman Jaringan</h2>
+            <p>Visualisasi alur transmisi data dari server sumber hingga sampai ke perangkat klien penonton.</p>
+            <div class="card">
+                <h3>Alur Transmisi Multimedia:</h3>
+                <p style="margin-bottom:0;">
+                    <code>[Media Sumber (.mp4/.mov)]</code> ➔
+                    <code>[FFmpeg Segmenter / ABR Transcoder]</code> ➔
+                    <code>[Web Server / CDN Edge]</code> ➔
+                    <code>[HLS.js / HTML5 Klien Browser]</code>
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: VIDEO INTERAKTIF ================= -->
+        <section id="video-interaktif" class="tab-content" hidden>
+            <h2>🎬 Video Interaktif</h2>
+            <p>Putar video pembelajaran di bawah ini. Video akan berhenti otomatis pada detik ke-50 dan menampilkan kuis pemahaman.</p>
+
+            <div class="big-video-container">
+                <video id="interactiveVideo" controls preload="metadata">
+                    <source src="video interaktif.mp4" type="video/mp4">
+                    Browser Anda tidak mendukung pemutaran video HTML5.
+                </video>
+                <p class="video-error"></p>
+            </div>
+
+            <div class="video-meta">
+                <span class="play-status paused" id="playStatus">⏸ Jeda</span>
+                <div class="progress-mini"><span id="miniProgress"></span></div>
+                <span id="timeLabel">0:00</span>
+            </div>
+
+            <div class="control-panel">
+                <button class="btn" onclick="restartVideo()">↺ Ulangi Video</button>
+                <button class="btn btn-ghost" onclick="resetQuiz()">🔄 Reset Kuis</button>
+            </div>
+
+            <div class="card">
+                <h3>Petunjuk:</h3>
+                <ul>
+                    <li>Putar video hingga detik ke-50 (kuis akan muncul otomatis).</li>
+                    <li>Jika jawaban benar, video akan dilanjutkan secara otomatis.</li>
+                    <li>Gunakan tombol <b>Ulangi Video</b> untuk mengulang dari awal atau <b>Reset Kuis</b> untuk mengulang sesi pertanyaan.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ================= TAB 6: VIDEO LAPORAN TEKS ================= -->
+        <section id="video-materi" class="tab-content" hidden>
+            <h2>📄 Video Laporan Teks</h2>
+            <p>Baca materi laporan teks di bawah ini, dengarkan dengan suara (Text-to-Speech), dan rekam narasi langsung dari browser.</p>
+
+            <div class="card">
+                <h3>Materi Pembelajaran / Isi Laporan Teks</h3>
+                <div class="materi-reader" id="materiReader">
+                    <h3>Pengantar Teknologi Live Streaming</h3>
+                    <p><span class="highlight">Live streaming</span> adalah pengiriman konten multimedia secara real-time dari server ke penonton. Berbeda dengan VOD (Video on-Demand) yang sudah tersimpan dan bisa diputar kapan saja, live streaming diproses dan dikirim saat kejadian berlangsung.</p>
+                    <p><b>Komponen utama sistem penerimaan streaming:</b></p>
+                    <ul>
+                        <li><b>Encoder / Ingest</b> — mengubah sinyal kamera menjadi paket digital dan mengirimkannya ke server (misalnya lewat RTMP).</li>
+                        <li><b>Transcoder</b> — membuat beberapa rendisi kualitas (360p, 720p, 1080p) agar klien dapat memilih sesuai bandwidth.</li>
+                        <li><b>Segmenter</b> — memecah video menjadi segmen kecil (.ts / .m4s) untuk dikirim lewat HTTP.</li>
+                        <li><b>Origin Server</b> — menyimpan manifest (.m3u8 / .mpd) dan segmen video.</li>
+                        <li><b>CDN Edge</b> — mendistribusikan segmen ke server terdekat dari pengguna.</li>
+                        <li><b>Klien / Player</b> — browser membaca manifest dan memutar segmen dengan ABR (Adaptive Bitrate).</li>
+                    </ul>
+                    <p><b>Protokol umum:</b> HTTP Live Streaming (HLS), MPEG-DASH, RTMP (untuk ingest), dan WebRTC (untuk latensi sangat rendah &lt; 1 detik).</p>
+                    <p><b>Metrik kualitas:</b> bitrate, latensi, buffer health, packet loss, dan cache hit CDN. Semua metrik ini dapat disimulasikan di modul <b>Virtual Lab</b> pada halaman ini.</p>
+                </div>
+
+                <div class="control-panel">
+                    <button class="btn" id="btnTTS" onclick="playTTS()">🔊 Putar Suara</button>
+                    <button class="btn btn-ghost" onclick="stopTTS()">⏹ Berhenti Suara</button>
+                    <button class="btn btn-success" id="btnRecord" onclick="startRecording()">🎙 Mulai Rekam</button>
+                    <button class="btn btn-danger" id="btnStopRecord" onclick="stopRecording()" disabled>■ Berhenti Rekam</button>
+                    <button class="btn btn-ghost" id="btnDownloadRec" onclick="downloadRecording()" disabled>⬇ Unduh Rekaman</button>
+                    <button class="btn btn-ghost" onclick="captureMaterial()">📋 Ambil Materi</button>
+                    <span class="rec-indicator" id="recIndicator"><span class="rec-dot"></span> Merekam <span class="rec-timer" id="recTimer">00:00</span></span>
+                </div>
+
+                <p id="recStatus" style="font-size:12px; color:var(--light-muted); margin-top:10px;">Rekaman memerlukan izin mikrofon. File tersimpan sebagai .webm.</p>
+            </div>
+
+            <div class="card">
+                <h3>Catatan Materi yang Diambil</h3>
+                <div id="capturedMaterial" class="report-preview" style="min-height:100px;">Klik "Ambil Materi" untuk menyalin isi bacaan ke sini.</div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 7: VIRTUAL LAB ================= -->
+        <section id="virtual-lab" class="tab-content" hidden>
+            <h2>🧪 Virtual Lab: Sistem Penerimaan Streaming</h2>
+            <p>Simulasi panel penerimaan stream dari encoder menuju server ingest. Atur protokol, bitrate, latensi, dan packet loss, lalu mulai penerimaan stream.</p>
+
+            <div class="card">
+                <h3>Panel Penerimaan Stream</h3>
+                <div class="lab-grid">
+                    <div class="lab-field">
+                        <label>Protokol</label>
+                        <select id="labProtocol">
+                            <option value="RTMP">RTMP</option>
+                            <option value="HLS">HLS</option>
+                            <option value="MPEG-DASH">MPEG-DASH</option>
+                            <option value="WebRTC">WebRTC</option>
+                        </select>
+                    </div>
+                    <div class="lab-field">
+                        <label>Bitrate (Mbps)</label>
+                        <input id="labBitrate" type="number" value="2.5" min="0.2" step="0.1">
+                    </div>
+                    <div class="lab-field">
+                        <label>Target Latensi (detik)</label>
+                        <input id="labLatency" type="number" value="3" min="1" step="1">
+                    </div>
+                    <div class="lab-field">
+                        <label>Packet Loss (%)</label>
+                        <input id="labLoss" type="number" value="0.5" min="0" max="20" step="0.1">
+                    </div>
+                    <div class="lab-field">
+                        <label>Codec Video</label>
+                        <select id="labCodec">
+                            <option value="H.264">H.264 / AVC</option>
+                            <option value="H.265">H.265 / HEVC</option>
+                            <option value="VP9">VP9</option>
+                            <option value="AV1">AV1</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="btn btn-success" id="btnStartStream" onclick="startStreamReception()">▶ Terima Stream</button>
+                    <button class="btn btn-danger" id="btnStopStream" onclick="stopStreamReception()" disabled>■ Stop Penerimaan</button>
+                </div>
+
+                <div class="grid-stats">
+                    <div class="stat-card"><strong>Status Penerimaan</strong><div style="margin-top:8px;"><span id="labState" class="lab-status idle">Idle</span></div></div>
+                    <div class="stat-card"><strong>Bitrate Terukur</strong><span id="labBitrateNow">0 Mbps</span></div>
+                    <div class="stat-card"><strong>Latensi</strong><span id="labLatencyNow">0 detik</span></div>
+                    <div class="stat-card"><strong>Packet Loss</strong><span id="labLossNow">0%</span></div>
+                    <div class="stat-card"><strong>Segmen Diterima</strong><span id="labSegments">0</span></div>
+                    <div class="stat-card"><strong>Uptime</strong><span id="labUptime">0s</span></div>
+                </div>
+
+                <div class="card" style="margin-top:16px;">
+                    <h3>Log Penerimaan</h3>
+                    <div id="labLog" class="lab-log">
+                        <div class="lg-info">[siap] Virtual Lab siap menerima stream...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 8: LAPORAN KELOMPOK ================= -->
+        <section id="laporan-kelompok" class="tab-content" hidden>
+            <h2>📑 Laporan Kelompok</h2>
+            <p>Dokumen laporan kelompok dimuat langsung dari file <b>LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf</b> yang berada di folder yang sama dengan halaman ini. Anda dapat langsung membaca atau mengunduhnya.</p>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <h3 style="margin:0;">Pratinjau Dokumen Laporan</h3>
+                        <div style="margin-top:6px; font-size:13px; color:var(--light-muted);">
+                            File aktif: <b>LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf</b>
+                        </div>
+                    </div>
+                    <div class="control-panel" style="margin-top:0;">
+                        <a href="LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf" target="_blank" class="btn" style="text-decoration:none;">👁 Buka di Tab Baru</a>
+                        <a href="LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf" download="LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf" class="btn btn-success" style="text-decoration:none;">⬇ Unduh File</a>
+                    </div>
+                </div>
+
+                <!-- Pratinjau PDF langsung dari folder -->
+                <iframe
+                    src="LAPORAN PROYEK MULTIMEDIA BERBASIS WEB (1).pdf"
+                    class="pdf-viewer"
+                    style="display:block; margin-top:16px;"
+                    title="Pratinjau Laporan Kelompok PDF">
+                </iframe>
+            </div>
+        </section>
+
+        <!-- ================= TAB 9: LAPORAN AI ================= -->
+        <section id="laporan" class="tab-content" hidden>
+            <h2>📊 Laporan AI</h2>
+            <p>Buat laporan otomatis berdasarkan topik, unduh dalam format .txt / .md, dan gunakan fitur <b>Crunch</b> untuk analisis statistik singkat.</p>
+
+            <div class="card">
+                <h3>Form Laporan</h3>
+                <div class="lab-grid">
+                    <div class="lab-field">
+                        <label>Topik Laporan</label>
+                        <select id="reportTopic">
+                            <option value="Live Streaming">Live Streaming</option>
+                            <option value="HLS (HTTP Live Streaming)">HLS (HTTP Live Streaming)</option>
+                            <option value="ABR (Adaptive Bitrate)">ABR (Adaptive Bitrate)</option>
+                            <option value="CDN (Content Delivery Network)">CDN (Content Delivery Network)</option>
+                            <option value="FFmpeg & Segmentasi">FFmpeg & Segmentasi</option>
+                            <option value="Protokol Pengiriman Konten">Protokol Pengiriman Konten</option>
+                            <option value="Arsitektur Jaringan Multimedia">Arsitektur Jaringan Multimedia</option>
+                        </select>
+                    </div>
+                    <div class="lab-field">
+                        <label>Nama Penyusun</label>
+                        <input id="reportAuthor" type="text" value="Kelompok 15" placeholder="Nama penyusun">
+                    </div>
+                    <div class="lab-field">
+                        <label>Catatan Tambahan (opsional)</label>
+                        <input id="reportNote" type="text" placeholder="mis. untuk tugas mata kuliah Multimedia">
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="btn" onclick="generateReport()">📝 Buat Laporan</button>
+                    <button class="btn btn-ghost" id="btnDownloadTxt" onclick="downloadReport('txt')" disabled>⬇ Unduh .txt</button>
+                    <button class="btn btn-ghost" id="btnDownloadMd" onclick="downloadReport('md')" disabled>⬇ Unduh .md</button>
+                    <button class="btn btn-success" id="btnCrunch" onclick="crunchReport()" disabled>⚡ Crunch</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pratinjau Laporan</h3>
+                <div id="reportPreview" class="report-preview"></div>
+                <div id="crunchResult" class="crunch-grid" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 10: AI ASISTEN ================= -->
+        <section id="ai-asisten" class="tab-content" hidden>
+            <h2>🤖 Asisten AI</h2>
+            <p>Asisten virtual berbasis aturan (rule-based) yang membantu menjawab pertanyaan seputar live streaming, protokol konten, HLS, ABR, CDN, codec, dan FFmpeg.</p>
+
+            <div class="card">
+                <h3>Topik yang Bisa Ditanyakan:</h3>
+                <ul>
+                    <li><b>Live Streaming vs VOD</b> — perbedaan dan karakteristiknya.</li>
+                    <li><b>HLS (HTTP Live Streaming)</b> — cara kerja segmentasi dan manifest .m3u8.</li>
+                    <li><b>ABR (Adaptive Bitrate)</b> — penyesuaian kualitas otomatis.</li>
+                    <li><b>Protokol</b> — HTTP/HTTPS, RTMP, MPEG-DASH, WebRTC.</li>
+                    <li><b>CDN, Codec, Buffer, Latensi, FFmpeg</b>.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>💬 Percakapan</h3>
+                <div class="ai-chat-window mirror" id="aiChatWindowMirror">
+                    <div class="ai-msg bot">Halo! Saya asisten virtual Kelompok 15. Tanyakan apa saja tentang live streaming, protokol konten, atau HLS. 📡</div>
+                </div>
+                <div class="suggestion-chips" id="chipsMirror" style="margin-top:10px;">
+                    <span class="chip" style="background:#eff6ff; border:1.5px solid #93c5fd; color:#1e40af;" onclick="quickAskMirror('Apa itu live streaming?')">Apa itu live streaming?</span>
+                    <span class="chip" style="background:#eff6ff; border:1.5px solid #93c5fd; color:#1e40af;" onclick="quickAskMirror('Jelaskan HLS')">Jelaskan HLS</span>
+                    <span class="chip" style="background:#eff6ff; border:1.5px solid #93c5fd; color:#1e40af;" onclick="quickAskMirror('Apa itu ABR?')">Apa itu ABR?</span>
+                    <span class="chip" style="background:#eff6ff; border:1.5px solid #93c5fd; color:#1e40af;" onclick="quickAskMirror('Apa itu FFmpeg?')">Apa itu FFmpeg?</span>
+                </div>
+                <div class="ai-input-row" style="margin-top:12px;">
+                    <input type="text" id="aiInputMirror" placeholder="Tanya AI di sini juga..." onkeydown="if(event.key==='Enter') sendAiMessageMirror()" style="font-size:14px; padding:11px 14px; background:#ffffff; border:2px solid #cbd5e1; color:var(--light-text); font-weight:600;">
+                    <button onclick="sendAiMessageMirror()" style="padding:0 18px; font-size:14px;">➤</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= QUIZ OVERLAY ================= -->
+<div class="quiz-overlay" id="quizOverlay" hidden>
+    <div class="quiz-box">
+        <div class="quiz-sub">Pertanyaan Interaktif • Detik ke-50</div>
+        <h4>Pemahaman Live Streaming</h4>
+        <p class="quiz-question" id="quizQuestion">Apa perbedaan utama antara live streaming dan video on-demand (VOD)?</p>
+        <div id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+</div>
+
+<!-- ================= TOAST NOTIFICATION ================= -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   UTILITAS NOTIFIKASI (Menggantikan alert())
+============================================================ */
+let toastTimeout = null;
+function showToast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* ============================================================
+   1. TAB NAVIGASI
+============================================================ */
+function switchTab(tabId, evt) {
+    if (evt) evt.preventDefault();
+    document.querySelectorAll('.tab-content').forEach(el => el.hidden = true);
+    const target = document.getElementById(tabId);
+    if (target) target.hidden = false;
+    document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+    const link = document.querySelector(`.nav-link[href="#${tabId}"]`);
+    if (link) link.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function changeQuality(quality) {
+    showToast("[Simulasi ABR] Beralih ke rendisi kualitas: " + quality + ". Memuat ulang manifest playlist...");
+}
+
+/* ============================================================
+   2. VIDEO ANALITIK (Pemutar Streaming)
+============================================================ */
+const streamingVideo = document.getElementById('videoPlayer');
+
+function showVideoError(video) {
+    const container = video.closest('.big-video-container');
+    const message = container ? container.querySelector('.video-error') : null;
+    if (!message) return;
+    message.textContent = 'Video tidak dapat diputar di peramban ini. Pastikan koneksi internet aktif dan format video didukung.';
+    message.style.display = 'block';
+}
+
+function hideVideoError(video) {
+    const container = video.closest('.big-video-container');
+    const message = container ? container.querySelector('.video-error') : null;
+    if (message) message.style.display = 'none';
+}
+
+if (streamingVideo) {
+    streamingVideo.addEventListener('loadeddata', () => hideVideoError(streamingVideo));
+    streamingVideo.addEventListener('error', () => showVideoError(streamingVideo));
+}
+
+function updateProtocolAnalytics() {
+    const protocolDisplay = document.getElementById('protocol-val');
+    const throughputDisplay = document.getElementById('throughput-val');
+    const bufferDisplay = document.getElementById('buffer-val');
+    if (!streamingVideo) return;
+    const source = streamingVideo.currentSrc || (streamingVideo.querySelector('source') || {}).src;
+    if (!source) {
+        protocolDisplay.textContent = "Sumber video tidak tersedia";
+        throughputDisplay.textContent = "Tidak tersedia";
+        bufferDisplay.textContent = "Tidak tersedia";
+        return;
+    }
+    try {
+        const mediaUrl = new URL(source, window.location.href);
+        const isHls = /\.m3u8$/i.test(mediaUrl.pathname);
+        if (mediaUrl.protocol === 'file:') {
+            protocolDisplay.textContent = "File lokal (MP4)";
+            throughputDisplay.textContent = "Lokal (tidak diukur)";
+        } else {
+            protocolDisplay.textContent = isHls ? "HLS / " + mediaUrl.protocol.replace(':','').toUpperCase() : mediaUrl.protocol.replace(':','').toUpperCase() + " / MP4";
+            const resources = performance.getEntriesByName(mediaUrl.href);
+            const resource = resources.length ? resources[resources.length - 1] : null;
+            if (resource && resource.duration > 0 && resource.transferSize > 0) {
+                const mbps = resource.transferSize * 8 / (resource.duration * 1000);
+                throughputDisplay.textContent = mbps.toFixed(2) + " Mbps";
+            } else {
+                const conn = navigator.connection;
+                throughputDisplay.textContent = conn && Number.isFinite(conn.downlink) ? "~" + conn.downlink.toFixed(1) + " Mbps" : "Tidak tersedia";
+            }
+        }
+    } catch (e) {
+        protocolDisplay.textContent = "Tidak terdeteksi";
+        throughputDisplay.textContent = "Tidak tersedia";
+    }
+
+    let bufferedAhead = null;
+    for (let i = 0; i < streamingVideo.buffered.length; i++) {
+        const start = streamingVideo.buffered.start(i);
+        const end = streamingVideo.buffered.end(i);
+        if (streamingVideo.currentTime >= start && streamingVideo.currentTime <= end) {
+            bufferedAhead = Math.max(0, end - streamingVideo.currentTime);
+            break;
+        }
+    }
+    bufferDisplay.textContent = bufferedAhead === null ? "Belum ada data buffer" : bufferedAhead.toFixed(1) + " detik";
+}
+
+if (streamingVideo) {
+    ['loadedmetadata','progress','timeupdate','playing','waiting','pause','emptied','error']
+        .forEach(e => streamingVideo.addEventListener(e, updateProtocolAnalytics));
+    updateProtocolAnalytics();
+}
+
+function refreshDashboard() {
+    const viewers = Math.floor(Math.random() * (14800 - 11200 + 1)) + 11200;
+    const bandwidth = (Math.random() * (2.9 - 1.8) + 1.8).toFixed(1);
+    const cacheHit = (Math.random() * (98.4 - 95.2) + 95.2).toFixed(1);
+    document.getElementById('dashViewers').textContent = viewers.toLocaleString('id-ID');
+    document.getElementById('dashBandwidth').textContent = bandwidth.replace('.', ',') + ' Gbps';
+    document.getElementById('dashCacheHit').textContent = cacheHit.replace('.', ',') + '%';
+    document.getElementById('dashboardUpdatedAt').textContent = 'Diperbarui ' + new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+}
+
+/* ============================================================
+   3. VIDEO INTERAKTIF
+============================================================ */
+const interactiveVideo = document.getElementById('interactiveVideo');
+const quizOverlay = document.getElementById('quizOverlay');
+const quizOptionsEl = document.getElementById('quizOptions');
+const quizFeedback = document.getElementById('quizFeedback');
+const playStatus = document.getElementById('playStatus');
+const miniProgress = document.getElementById('miniProgress');
+const timeLabel = document.getElementById('timeLabel');
+
+const STOP_AT = 50;
+let quizActive = false;
+let quizPassed = false;
+
+const QUIZ = {
+    question: "Apa perbedaan utama antara live streaming dan video on-demand (VOD)?",
+    options: [
+        { text: "Live streaming dikirim real-time, VOD diputar kapan saja", correct: true },
+        { text: "Live streaming tidak butuh internet", correct: false },
+        { text: "VOD selalu beresolusi lebih rendah", correct: false },
+        { text: "Tidak ada perbedaan sama sekali", correct: false }
+    ]
+};
+
+if (interactiveVideo) {
+    interactiveVideo.addEventListener('loadeddata', () => hideVideoError(interactiveVideo));
+    interactiveVideo.addEventListener('error', () => showVideoError(interactiveVideo));
+
+    interactiveVideo.addEventListener('play', () => {
+        playStatus.textContent = '▶ Memutar';
+        playStatus.classList.remove('paused');
+    });
+    interactiveVideo.addEventListener('pause', () => {
+        if (!quizActive) {
+            playStatus.textContent = '⏸ Jeda';
+            playStatus.classList.add('paused');
+        }
+    });
+    interactiveVideo.addEventListener('timeupdate', () => {
+        const t = interactiveVideo.currentTime;
+        const d = interactiveVideo.duration || 1;
+        miniProgress.style.width = ((t / d) * 100) + '%';
+        timeLabel.textContent = formatTime(t);
+        if (!quizPassed && !quizActive && t >= STOP_AT) {
+            interactiveVideo.pause();
+            showQuiz();
+        }
+    });
+    interactiveVideo.addEventListener('ended', () => { playStatus.textContent = '✓ Selesai'; });
+}
+
+function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+}
+
+function showQuiz() {
+    quizActive = true;
+    quizFeedback.textContent = '';
+    quizFeedback.className = 'quiz-feedback';
+    quizOptionsEl.innerHTML = '';
+    document.getElementById('quizQuestion').textContent = QUIZ.question;
+    QUIZ.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = (idx + 1) + '. ' + opt.text;
+        btn.onclick = () => answerQuiz(btn, opt.correct);
+        quizOptionsEl.appendChild(btn);
+    });
+    quizOverlay.hidden = false;
+}
+
+function answerQuiz(btn, isCorrect) {
+    if (!isCorrect) {
+        btn.classList.add('wrong');
+        quizFeedback.textContent = '✗ Jawaban kurang tepat. Silakan coba lagi!';
+        quizFeedback.className = 'quiz-feedback err';
+        setTimeout(() => btn.classList.remove('wrong'), 1200);
+        return;
+    }
+    btn.classList.add('correct');
+    quizFeedback.textContent = '✓ Jawaban benar! Video akan dilanjutkan...';
+    quizFeedback.className = 'quiz-feedback ok';
+    quizPassed = true;
+    document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+    setTimeout(() => {
+        quizOverlay.hidden = true;
+        quizActive = false;
+        playStatus.textContent = '▶ Memutar';
+        playStatus.classList.remove('paused');
+        if (interactiveVideo) interactiveVideo.play();
+    }, 1400);
+}
+
+function restartVideo() {
+    quizPassed = false; quizActive = false;
+    quizOverlay.hidden = true;
+    if (interactiveVideo) { interactiveVideo.currentTime = 0; interactiveVideo.play(); }
+}
+
+function resetQuiz() {
+    quizPassed = false; quizActive = false;
+    quizOverlay.hidden = true;
+    playStatus.textContent = '▶ Memutar';
+    playStatus.classList.remove('paused');
+    if (interactiveVideo) {
+        if (interactiveVideo.currentTime > STOP_AT) interactiveVideo.currentTime = STOP_AT;
+        interactiveVideo.play();
+    }
+}
+
+/* ============================================================
+   4. VIRTUAL LAB — SISTEM PENERIMAAN STREAMING
+============================================================ */
+let labTimer = null;
+let labStartTime = 0;
+let labSegments = 0;
+
+function labLog(msg, type) {
+    const log = document.getElementById('labLog');
+    if (!log) return;
+    const time = new Date().toLocaleTimeString('id-ID');
+    const div = document.createElement('div');
+    div.className = 'lg-' + (type || 'info');
+    div.textContent = `[${time}] ${msg}`;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+}
+
+function setLabStatus(text, cls) {
+    const el = document.getElementById('labState');
+    el.textContent = text;
+    el.className = 'lab-status ' + (cls || 'idle');
+}
+
+function startStreamReception() {
+    const protocol = document.getElementById('labProtocol').value;
+    const bitrate = parseFloat(document.getElementById('labBitrate').value) || 0;
+    const latency = parseFloat(document.getElementById('labLatency').value) || 0;
+    const loss = parseFloat(document.getElementById('labLoss').value) || 0;
+    const codec = document.getElementById('labCodec').value;
+
+    if (labTimer) clearInterval(labTimer);
+    labSegments = 0;
+    labStartTime = Date.now();
+    document.getElementById('btnStartStream').disabled = true;
+    document.getElementById('btnStopStream').disabled = false;
+
+    labLog(`[ingest] Membuka sesi penerimaan protokol ${protocol}`, 'ok');
+    labLog(`[config] Codec ${codec} · bitrate ${bitrate} Mbps · latensi ${latency}s · loss ${loss}%`, 'info');
+
+    if (loss > 8) labLog('[peringatan] Packet loss tinggi. Stream berpotensi buffer atau putus.', 'warn');
+    if (protocol === 'WebRTC' && latency > 1) labLog('[info] WebRTC biasanya menargetkan latensi < 1 detik.', 'info');
+    if (protocol === 'RTMP') labLog('[info] RTMP hanya untuk ingest; klien akhir akan menerima HLS/DASH.', 'info');
+
+    setLabStatus('Menerima stream...', '');
+
+    labTimer = setInterval(() => {
+        const bitrateNow = Math.max(0.1, bitrate + (Math.random() * 0.6 - 0.3));
+        const latencyNow = Math.max(0.5, latency + (Math.random() * 1.2 - 0.6));
+        const lossNow = Math.max(0, loss + (Math.random() * 1.2 - 0.6));
+        labSegments++;
+        const uptime = Math.floor((Date.now() - labStartTime) / 1000);
+
+        document.getElementById('labBitrateNow').textContent = bitrateNow.toFixed(2) + ' Mbps';
+        document.getElementById('labLatencyNow').textContent = latencyNow.toFixed(1) + ' detik';
+        document.getElementById('labLossNow').textContent = lossNow.toFixed(1) + '%';
+        document.getElementById('labSegments').textContent = labSegments;
+        document.getElementById('labUptime').textContent = uptime + 's';
+
+        if (lossNow > 8) {
+            setLabStatus('Stream tidak stabil', 'err');
+            labLog(`[error] Packet loss ${lossNow.toFixed(1)}% melewati ambang. Segmen ${labSegments} berisiko gagal.`, 'err');
+        } else if (latencyNow > latency + 2) {
+            setLabStatus('Latensi tinggi', 'warn');
+            labLog(`[warn] Latensi ${latencyNow.toFixed(1)}s. Pertimbangkan rendisi lebih rendah.`, 'warn');
+        } else {
+            setLabStatus('Stream diterima normal', '');
+            labLog(`[data] Segmen #${labSegments} diterima · bitrate ${bitrateNow.toFixed(2)} Mbps · latensi ${latencyNow.toFixed(1)}s · loss ${lossNow.toFixed(1)}%`, 'ok');
+        }
+    }, 1200);
+}
+
+function stopStreamReception() {
+    if (labTimer) { clearInterval(labTimer); labTimer = null; }
+    document.getElementById('btnStartStream').disabled = false;
+    document.getElementById('btnStopStream').disabled = true;
+    setLabStatus('Penerimaan dihentikan', 'idle');
+    const uptime = Math.floor((Date.now() - labStartTime) / 1000);
+    labLog(`[stop] Sesi penerimaan ditutup. Total segmen: ${labSegments}, durasi: ${uptime}s.`, 'info');
+}
+
+/* ============================================================
+   5. VIDEO MATERI TEKS — TTS + RECORDING
+============================================================ */
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedBlob = null;
+let recTimerInterval = null;
+let recStartTime = 0;
+
+function getMateriText() {
+    const reader = document.getElementById('materiReader');
+    return reader ? reader.innerText.trim() : '';
+}
+
+function playTTS() {
+    if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung Text-to-Speech.');
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const text = getMateriText();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'id-ID';
+    utter.rate = 1;
+    utter.pitch = 1;
+    window.speechSynthesis.speak(utter);
+}
+
+function stopTTS() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function captureMaterial() {
+    const text = getMateriText();
+    const box = document.getElementById('capturedMaterial');
+    box.textContent = text;
+    navigator.clipboard?.writeText(text).then(() => {
+        document.getElementById('recStatus').textContent = 'Materi disalin ke clipboard dan ditampilkan di bawah.';
+    }).catch(() => {
+        document.getElementById('recStatus').textContent = 'Materi ditampilkan di bawah (clipboard tidak tersedia).';
+    });
+}
+
+async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Browser tidak mendukung perekaman mikrofon.');
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        recordedBlob = null;
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+            recordedBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+            document.getElementById('btnDownloadRec').disabled = false;
+            document.getElementById('recStatus').textContent = 'Rekaman selesai. Klik "Unduh Rekaman" untuk menyimpan.';
+            stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        recStartTime = Date.now();
+        document.getElementById('btnRecord').disabled = true;
+        document.getElementById('btnStopRecord').disabled = false;
+        document.getElementById('recIndicator').classList.add('active');
+        recTimerInterval = setInterval(() => {
+            const s = Math.floor((Date.now() - recStartTime) / 1000);
+            document.getElementById('recTimer').textContent =
+                String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        }, 500);
+        document.getElementById('recStatus').textContent = 'Sedang merekam... klik "Berhenti Rekam" jika selesai.';
+    } catch (err) {
+        showToast('Tidak dapat mengakses mikrofon: ' + err.message);
+    }
+}
+
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    document.getElementById('btnRecord').disabled = false;
+    document.getElementById('btnStopRecord').disabled = true;
+    document.getElementById('recIndicator').classList.remove('active');
+    if (recTimerInterval) { clearInterval(recTimerInterval); recTimerInterval = null; }
+}
+
+function downloadRecording() {
+    if (!recordedBlob) return;
+    const url = URL.createObjectURL(recordedBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekaman-materi-${Date.now()}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ============================================================
+   6. LAPORAN AI — GENERATE + DOWNLOAD + CRUNCH
+============================================================ */
+const REPORT_KB = {
+    'Live Streaming': `Live streaming adalah pengiriman konten multimedia secara real-time dari server ke penonton. Karakteristik utama: konten diproses saat kejadian, penonton menerima data segera, dan interaksi bisa terjadi dua arah. Komponen: encoder, transcoder, CDN, dan pemutar klien.`,
+    'HLS (HTTP Live Streaming)': `HLS adalah protokol streaming berbasis HTTP yang dikembangkan Apple. Video dipecah menjadi segmen kecil (.ts/.m4s) dan dikontrol lewat manifest .m3u8. HLS mendukung ABR dan kompatibel di banyak browser.`,
+    'ABR (Adaptive Bitrate)': `ABR adalah teknik memilih rendisi video secara otomatis berdasarkan kondisi bandwidth. Jika bandwidth turun, pemutar beralih ke resolusi lebih rendah untuk mencegah buffering, dan sebaliknya.`,
+    'CDN (Content Delivery Network)': `CDN adalah jaringan server edge yang tersebar geografis untuk mendekatkan konten ke pengguna. Manfaat: latensi rendah, menghemat bandwidth origin, dan keandalan tinggi.`,
+    'FFmpeg & Segmentasi': `FFmpeg adalah tool open-source untuk transcoding dan segmentasi video menjadi segmen HLS/DASH. Segmentasi memecah video menjadi potongan 2–10 detik agar dapat dikirim via HTTP dan di-cache oleh CDN.`,
+    'Protokol Pengiriman Konten': `Protokol umum: HTTP/HTTPS (HLS, MPEG-DASH), RTMP (ingest), dan WebRTC (latensi rendah). Pemilihan protokol bergantung pada kebutuhan latensi, kompatibilitas, dan skala distribusi.`,
+    'Arsitektur Jaringan Multimedia': `Alur: Media Sumber → FFmpeg (Segmenter/Transcoder) → Web Server/CDN Edge → HLS.js/HTML5 Klien Browser. Setiap komponen berperan dalam menjamin kualitas dan kecepatan pengiriman.`
+};
+
+function generateReport() {
+    const topic = document.getElementById('reportTopic').value;
+    const author = document.getElementById('reportAuthor').value || 'Anonim';
+    const note = document.getElementById('reportNote').value.trim();
+    const body = REPORT_KB[topic] || 'Topik belum tersedia.';
+    const now = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'short' }).format(new Date());
+
+    const laporan =
+`============================================================
+LAPORAN AI — KELOMPOK 15
+Multimedia Berbasis Web · Pengiriman Konten & Streaming
+============================================================
+Topik          : ${topic}
+Penyusun       : ${author}
+Tanggal        : ${now}
+Catatan        : ${note || '-'}
+============================================================
+
+RINGKASAN
+---------
+${body}
+
+PEMBAHASAN
+----------
+${topic} merupakan bagian penting dari sistem pengiriman konten
+multimedia. Penerapannya mencakup segmentasi, distribusi via CDN,
+serta pemutaran adaptif (ABR) di sisi klien.
+
+Metrik kualitas yang perlu dipantau:
+  • Bitrate     — kecepatan data (Mbps)
+  • Latensi     — jeda sumber ke penonton (detik)
+  • Buffer      — data yang tersedia di klien (detik)
+  • Packet loss — persentase paket hilang
+  • Cache hit   — persentase konten dilayani dari CDN
+
+KESIMPULAN
+----------
+${topic} berperan strategis dalam menjaga kualitas pengalaman
+menonton. Implementasi yang baik memadukan protokol tepat, CDN
+yang tersebar, dan penyesuaian kualitas adaptif.
+
+============================================================
+Dibuat otomatis oleh modul Laporan AI — Kelompok 15
+============================================================`;
+
+    document.getElementById('reportPreview').textContent = laporan;
+    document.getElementById('btnDownloadTxt').disabled = false;
+    document.getElementById('btnDownloadMd').disabled = false;
+    document.getElementById('btnCrunch').disabled = false;
+    document.getElementById('crunchResult').style.display = 'none';
+}
+
+function downloadReport(format) {
+    const text = document.getElementById('reportPreview').textContent;
+    if (!text) return;
+    let content = text, mime = 'text/plain', ext = 'txt';
+    if (format === 'md') {
+        mime = 'text/markdown';
+        ext = 'md';
+        content = '# ' + document.getElementById('reportTopic').value + '\n\n```\n' + text + '\n```\n';
+    }
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `laporan-kelompok15-${Date.now()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function crunchReport() {
+    const text = document.getElementById('reportPreview').textContent;
+    if (!text) return;
+    const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+    const charCount = text.length;
+    const lineCount = text.split(/\n/).length;
+    const topic = document.getElementById('reportTopic').value;
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
+
+    const cards = [
+        { label: 'Kata', value: wordCount },
+        { label: 'Karakter', value: charCount },
+        { label: 'Baris', value: lineCount },
+        { label: 'Kalimat', value: sentences },
+        { label: 'Topik', value: topic.length > 12 ? '…' : topic }
+    ];
+    const container = document.getElementById('crunchResult');
+    container.innerHTML = cards.map(c =>
+        `<div class="crunch-card"><strong>${c.label}</strong><span>${c.value}</span></div>`
+    ).join('');
+    container.style.display = 'grid';
+}
+
+/* ============================================================
+   7. AI ASISTEN INTERAKTIF
+============================================================ */
+const aiChatWindow = document.getElementById('aiChatWindow');
+const aiInput = document.getElementById('aiInput');
+const aiChatWindowMirror = document.getElementById('aiChatWindowMirror');
+const aiInputMirror = document.getElementById('aiInputMirror');
+
+const AI_KB = [
+    { keys: ['live streaming','live','streaming','siaran langsung'], answer: 'Live streaming adalah pengiriman konten multimedia secara real-time dari server ke penonton, biasanya memakai protokol HLS atau RTMP.' },
+    { keys: ['hls','http live streaming','m3u8','manifest'], answer: 'HLS (HTTP Live Streaming) memecah video menjadi segmen kecil (.ts atau .m4s) lalu mengirimkannya lewat HTTP. Klien membaca manifest .m3u8 untuk memilih kualitas (ABR) sesuai bandwidth.' },
+    { keys: ['abr','adaptive bitrate','adaptive','bitrate'], answer: 'ABR (Adaptive Bitrate) menyesuaikan kualitas video otomatis berdasarkan kondisi jaringan. Bandwidth turun → rendisi lebih rendah; bandwidth naik → kualitas ditingkatkan.' },
+    { keys: ['vod','on-demand','on demand','video on demand'], answer: 'VOD (Video on-Demand) adalah konten yang sudah direkam dan disimpan, lalu diputar kapan saja oleh pengguna.' },
+    { keys: ['protokol','protocol','rtmp','dash','mpeg-dash','webrtc','http'], answer: 'Protokol umum: HTTP/HTTPS untuk segmentasi (HLS, MPEG-DASH), RTMP untuk ingest live, dan WebRTC untuk latensi sangat rendah (< 1 detik).' },
+    { keys: ['cdn','edge','content delivery','server edge'], answer: 'CDN (Content Delivery Network) adalah jaringan server edge yang tersebar geografis untuk mendekatkan konten ke pengguna.' },
+    { keys: ['codec','h.264','aac','webm','vp9','av1','h264'], answer: 'Codec populer: H.264/AVC (video), AAC (audio), VP9/AV1 (video web modern), WebM sebagai kontainer. HLS umumnya memakai H.264 + AAC.' },
+    { keys: ['buffer','buffering','latensi','latency','jeda'], answer: 'Buffer adalah data video yang diunduh lebih dulu untuk mencegah putus-putus. Latensi adalah jeda antara sumber dan penonton.' },
+    { keys: ['ffmpeg','transcode','transcoder','segmenter','encoding'], answer: 'FFmpeg adalah tool open-source untuk transcoding dan segmentasi video menjadi segmen HLS/DASH.' },
+    { keys: ['segmentasi','segment','segmen','chunk'], answer: 'Segmentasi memecah video panjang menjadi potongan kecil (2–10 detik) agar dapat dikirim per segmen lewat HTTP.' },
+    { keys: ['html5','tag video','<video>','elemen video'], answer: 'HTML5 menyediakan elemen <video> untuk memutar video langsung di browser tanpa plugin, mendukung MP4, WebM, Ogg.' },
+    { keys: ['kelompok 15','tugas','proyek','project'], answer: 'Proyek Kelompok 15 membahas sistem pengiriman konten & streaming multimedia: HTML5 media, HLS/ABR, analitik throughput, virtual lab, video interaktif, laporan kelompok, laporan AI, dan asisten AI.' }
+];
+
+const GREETINGS = ['halo','hai','hi','hello','pagi','siang','sore','malam','hey'];
+const THANKS = ['terima kasih','makasih','thanks','thank you','thx'];
+
+function generateAiReply(userText) {
+    const lower = userText.toLowerCase().trim();
+    if (!lower) return 'Silakan ketik pertanyaan Anda. 😊';
+    if (THANKS.some(t => lower.includes(t))) return 'Sama-sama! Senang bisa membantu. Ada lagi yang ingin ditanyakan? 😊';
+    if (GREETINGS.some(g => lower === g || lower.startsWith(g + ' '))) return 'Halo! Saya siap membantu. Tanyakan seputar live streaming, HLS, ABR, VOD, protokol, CDN, codec, buffer, atau FFmpeg ya. 😊';
+    let best = null, bestScore = 0;
+    for (const item of AI_KB) {
+        let score = 0;
+        for (const k of item.keys) if (lower.includes(k)) score += k.length;
+        if (score > bestScore) { bestScore = score; best = item; }
+    }
+    if (best) return best.answer;
+    return 'Maaf, saya belum menemukan jawaban untuk itu. Coba tanyakan tentang: live streaming, HLS, ABR, VOD, protokol, CDN, codec, buffer/latensi, segmentasi, HTML5 video, atau FFmpeg. 🤔';
+}
+
+function sendAiMessage() {
+    const text = aiInput.value.trim();
+    if (!text) return;
+    handleAiSend(text, aiChatWindow, aiInput, aiChatWindowMirror, aiInputMirror);
+}
+function sendAiMessageMirror() {
+    const text = aiInputMirror.value.trim();
+    if (!text) return;
+    handleAiSend(text, aiChatWindowMirror, aiInputMirror, aiChatWindow, aiInput);
+}
+function quickAsk(text) { handleAiSend(text, aiChatWindow, aiInput, aiChatWindowMirror, aiInputMirror); }
+function quickAskMirror(text) { handleAiSend(text, aiChatWindowMirror, aiInputMirror, aiChatWindow, aiInput); }
+
+function handleAiSend(text, chatWin, inputEl, mirrorWin, mirrorInput) {
+    appendMsgTo(chatWin, text, 'user');
+    if (mirrorWin) appendMsgTo(mirrorWin, text, 'user');
+    inputEl.value = '';
+    if (mirrorInput) mirrorInput.value = '';
+    addTyping(chatWin);
+    if (mirrorWin) addTyping(mirrorWin);
+    const delay = 500 + Math.min(900, text.length * 15);
+    setTimeout(() => {
+        removeTyping(chatWin);
+        if (mirrorWin) removeTyping(mirrorWin);
+        const reply = generateAiReply(text);
+        appendMsgTo(chatWin, reply, 'bot');
+        if (mirrorWin) appendMsgTo(mirrorWin, reply, 'bot');
+    }, delay);
+}
+
+function appendMsgTo(win, text, who) {
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + who;
+    div.textContent = text;
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+}
+function addTyping(win) {
+    const t = document.createElement('div');
+    t.className = 'ai-msg bot ai-typing';
+    t.textContent = '…';
+    win.appendChild(t);
+    win.scrollTop = win.scrollHeight;
+}
+function removeTyping(win) {
+    const t = win.querySelector('.ai-typing');
+    if (t) t.remove();
+}
+</script>
+</body>
+</html>
